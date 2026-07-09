@@ -1,9 +1,13 @@
 import type {
   Assignment,
+  MyAssignmentDetail,
+  MyAssignmentSummary,
   Problem,
   ProblemInput,
   Student,
   StudentInput,
+  StudentSummary,
+  StudentTokenResponse,
   Teacher,
   TokenResponse,
   Worksheet,
@@ -125,6 +129,15 @@ export function createApi(config: ApiConfig) {
         return data
       },
       me: () => request<Teacher>('/api/auth/me'),
+      /** 학생용 앱 로그인. */
+      async studentLogin(input: { username: string; password: string }) {
+        const data = await request<StudentTokenResponse>('/api/auth/student-login', {
+          method: 'POST',
+          body: input,
+        })
+        tokens.setTokens(data.accessToken, data.refreshToken)
+        return data
+      },
       logout: () => tokens.clear(),
     },
     students: {
@@ -135,6 +148,11 @@ export function createApi(config: ApiConfig) {
         request<Student>(`/api/students/${id}`, { method: 'PUT', body: input }),
       remove: (id: number) =>
         request<void>(`/api/students/${id}`, { method: 'DELETE' }),
+      issueAccount: (id: number, input: { username: string; password: string }) =>
+        request<Student>(`/api/students/${id}/account`, {
+          method: 'POST',
+          body: input,
+        }),
     },
     problems: {
       list: () => request<Problem[]>('/api/problems'),
@@ -165,6 +183,18 @@ export function createApi(config: ApiConfig) {
         request<Assignment>(`/api/assignments/${id}/grade`, {
           method: 'PUT',
           body: { results },
+        }),
+    },
+    /** 학생용 앱 전용 엔드포인트 (role=student 토큰 필요). */
+    studentPortal: {
+      me: () => request<StudentSummary>('/api/student/me'),
+      assignments: () => request<MyAssignmentSummary[]>('/api/student/assignments'),
+      assignment: (id: number) =>
+        request<MyAssignmentDetail>(`/api/student/assignments/${id}`),
+      submit: (id: number, answers: Record<string, string>) =>
+        request<MyAssignmentDetail>(`/api/student/assignments/${id}/submit`, {
+          method: 'POST',
+          body: { answers },
         }),
     },
   }

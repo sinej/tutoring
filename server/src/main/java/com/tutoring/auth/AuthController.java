@@ -3,6 +3,8 @@ package com.tutoring.auth;
 import com.tutoring.auth.dto.AuthDtos.LoginRequest;
 import com.tutoring.auth.dto.AuthDtos.RefreshRequest;
 import com.tutoring.auth.dto.AuthDtos.SignupRequest;
+import com.tutoring.auth.dto.AuthDtos.StudentLoginRequest;
+import com.tutoring.auth.dto.AuthDtos.StudentTokenResponse;
 import com.tutoring.auth.dto.AuthDtos.TeacherResponse;
 import com.tutoring.auth.dto.AuthDtos.TokenResponse;
 import jakarta.validation.Valid;
@@ -37,8 +39,13 @@ public class AuthController {
         return authService.login(request);
     }
 
+    @PostMapping("/student-login")
+    public StudentTokenResponse studentLogin(@Valid @RequestBody StudentLoginRequest request) {
+        return authService.studentLogin(request);
+    }
+
     @PostMapping("/refresh")
-    public TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
+    public Object refresh(@Valid @RequestBody RefreshRequest request) {
         return authService.refresh(request.refreshToken());
     }
 

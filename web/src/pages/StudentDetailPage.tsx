@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import StudentAccountModal from '@/components/students/StudentAccountModal'
 import StudentFormModal from '@/components/students/StudentFormModal'
 import { useProblems } from '@/store/problems'
 import { useStudents } from '@/store/students'
@@ -13,6 +14,7 @@ export default function StudentDetailPage() {
   const { worksheets, assignments } = useWorksheets()
   const { problems } = useProblems()
   const [modalOpen, setModalOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
 
   const studentId = Number(id)
   const student = students.find((s) => s.id === studentId)
@@ -120,6 +122,22 @@ export default function StudentDetailPage() {
             <div className="flex justify-between">
               <dt className="text-gray-500">등록일</dt>
               <dd>{new Date(student.createdAt).toLocaleDateString('ko-KR')}</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-gray-500">앱 계정</dt>
+              <dd className="flex items-center gap-2">
+                {student.username ? (
+                  <span className="font-mono text-xs">{student.username}</span>
+                ) : (
+                  <span className="text-gray-400">미발급</span>
+                )}
+                <button
+                  onClick={() => setAccountOpen(true)}
+                  className="rounded border border-gray-300 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-50"
+                >
+                  {student.username ? '재설정' : '발급'}
+                </button>
+              </dd>
             </div>
           </dl>
           {student.memo && (
@@ -230,6 +248,11 @@ export default function StudentDetailPage() {
         student={student}
         onSubmit={handleSubmit}
         onClose={() => setModalOpen(false)}
+      />
+      <StudentAccountModal
+        open={accountOpen}
+        student={student}
+        onClose={() => setAccountOpen(false)}
       />
     </div>
   )

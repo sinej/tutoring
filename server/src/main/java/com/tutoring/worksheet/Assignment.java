@@ -37,12 +37,11 @@ public class Assignment {
     @Column(name = "graded_at")
     private Instant gradedAt;
 
-    // 채점 결과: problemId -> 정답 여부
+    // 채점 결과: problemId -> (정오답, 제출 답안)
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "assignment_results", joinColumns = @JoinColumn(name = "assignment_id"))
     @MapKeyColumn(name = "problem_id")
-    @Column(name = "is_correct", nullable = false)
-    private Map<Long, Boolean> results = new HashMap<>();
+    private Map<Long, AnswerResult> results = new HashMap<>();
 
     protected Assignment() {
     }
@@ -52,10 +51,24 @@ public class Assignment {
         this.studentId = studentId;
     }
 
-    public void grade(Map<Long, Boolean> results) {
-        this.results.clear();
-        this.results.putAll(results);
-        this.gradedAt = Instant.now();
+    /** 선생님 수동 채점. 학생이 제출했던 답안 원문은 보존한다. */
+    public void gradeManually(Map<Long, Boolean> corrects) {
+        Map<Long, AnswerResult> merged = new HashMap<>();
+        corrects.forEach((problemId, correct) -> {
+            AnswerResult previous = results.get(problemId);
+            merged.put(problemId, new AnswerResult(
+                    correct, previous != null ? previous.getAnswer() : null));
+        });
+        results.clear();
+        results.putAll(merged);
+        gradedAt = Instant.now();
+    }
+
+    /** 학생 앱 제출에 의한 자동 채점 결과 반영. */
+    public void gradeSubmission(Map<Long, AnswerResult> submission) {
+        results.clear();
+        results.putAll(submission);
+        gradedAt = Instant.now();
     }
 
     @PrePersist
@@ -85,7 +98,7 @@ public class Assignment {
         return gradedAt;
     }
 
-    public Map<Long, Boolean> getResults() {
+    public Map<Long, AnswerResult> getResults() {
         return results;
     }
 }

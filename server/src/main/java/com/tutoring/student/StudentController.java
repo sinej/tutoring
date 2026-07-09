@@ -1,5 +1,6 @@
 package com.tutoring.student;
 
+import com.tutoring.student.dto.StudentDtos.StudentAccountRequest;
 import com.tutoring.student.dto.StudentDtos.StudentRequest;
 import com.tutoring.student.dto.StudentDtos.StudentResponse;
 import jakarta.validation.Valid;
@@ -58,6 +59,14 @@ public class StudentController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         studentService.delete(teacherId(jwt), id);
+    }
+
+    @PostMapping("/{id}/account")
+    public StudentResponse issueAccount(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id,
+            @Valid @RequestBody StudentAccountRequest request) {
+        return studentService.issueAccount(teacherId(jwt), id, request);
     }
 
     private Long teacherId(Jwt jwt) {

@@ -35,6 +35,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse("DUPLICATE_EMAIL", e.getMessage());
     }
 
+    @ExceptionHandler(DuplicateUsernameException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleDuplicateUsername(DuplicateUsernameException e) {
+        return new ErrorResponse("DUPLICATE_USERNAME", e.getMessage());
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorResponse handleBadCredentials(BadCredentialsException e) {

@@ -1,5 +1,6 @@
 package com.tutoring.auth.dto;
 
+import com.tutoring.student.Student;
 import com.tutoring.teacher.Teacher;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -32,6 +33,27 @@ public final class AuthDtos {
     public record RefreshRequest(
             @NotBlank(message = "리프레시 토큰이 필요합니다.")
             String refreshToken) {
+    }
+
+    public record StudentLoginRequest(
+            @NotBlank(message = "아이디를 입력하세요.")
+            String username,
+            @NotBlank(message = "비밀번호를 입력하세요.")
+            String password) {
+    }
+
+    public record StudentSummary(Long id, String name, String grade, String username) {
+        public static StudentSummary from(Student student) {
+            return new StudentSummary(
+                    student.getId(), student.getName(), student.getGrade(), student.getUsername());
+        }
+    }
+
+    public record StudentTokenResponse(
+            String accessToken,
+            String refreshToken,
+            long expiresIn,
+            StudentSummary student) {
     }
 
     public record TeacherResponse(Long id, String email, String name) {

@@ -111,7 +111,7 @@ public class WorksheetService {
         if (!results.keySet().equals(new HashSet<>(worksheet.getProblemIds()))) {
             throw new BadRequestException("학습지의 모든 문제에 대한 채점 결과가 필요합니다.");
         }
-        assignment.grade(results);
+        assignment.gradeManually(results);
         return AssignmentResponse.from(assignment);
     }
 

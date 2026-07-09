@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -52,16 +53,26 @@ public final class WorksheetDtos {
             Long studentId,
             Instant assignedAt,
             Instant gradedAt,
-            Map<Long, Boolean> results) {
+            Map<Long, Boolean> results,
+            Map<Long, String> answers) {
 
         public static AssignmentResponse from(Assignment assignment) {
+            Map<Long, Boolean> results = new HashMap<>();
+            Map<Long, String> answers = new HashMap<>();
+            assignment.getResults().forEach((problemId, result) -> {
+                results.put(problemId, result.isCorrect());
+                if (result.getAnswer() != null) {
+                    answers.put(problemId, result.getAnswer());
+                }
+            });
             return new AssignmentResponse(
                     assignment.getId(),
                     assignment.getWorksheetId(),
                     assignment.getStudentId(),
                     assignment.getAssignedAt(),
                     assignment.getGradedAt(),
-                    Map.copyOf(assignment.getResults()));
+                    results,
+                    answers);
         }
     }
 }

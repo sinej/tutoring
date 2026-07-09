@@ -34,6 +34,13 @@ public class Student {
 
     private String memo;
 
+    // 학생용 앱 로그인 계정. 선생님이 발급하기 전에는 null.
+    @Column(unique = true)
+    private String username;
+
+    @Column(name = "password_hash")
+    private String passwordHash;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -55,6 +62,11 @@ public class Student {
         this.school = school;
         this.phone = phone;
         this.memo = memo;
+    }
+
+    public void issueAccount(String username, String passwordHash) {
+        this.username = username;
+        this.passwordHash = passwordHash;
     }
 
     @PrePersist
@@ -90,6 +102,14 @@ public class Student {
 
     public String getMemo() {
         return memo;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
     public Instant getCreatedAt() {

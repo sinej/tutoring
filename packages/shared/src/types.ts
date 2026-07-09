@@ -26,6 +26,8 @@ export interface Student {
   school?: string | null
   phone?: string | null
   memo?: string | null
+  /** 학생용 앱 로그인 아이디. 계정 발급 전에는 null. */
+  username?: string | null
   createdAt: string
 }
 
@@ -69,6 +71,8 @@ export interface Assignment {
   gradedAt: string | null
   /** problemId -> 정답 여부. 채점 전에는 빈 객체. */
   results: Record<string, boolean>
+  /** problemId -> 학생이 앱에서 제출한 답안 (수동 채점이면 없음). */
+  answers: Record<string, string>
 }
 
 export interface TokenResponse {
@@ -76,4 +80,46 @@ export interface TokenResponse {
   refreshToken: string
   expiresIn: number
   teacher: Teacher
+}
+
+// ----- 학생용 앱 -----
+
+export interface StudentSummary {
+  id: number
+  name: string
+  grade: Grade
+  username: string
+}
+
+export interface StudentTokenResponse {
+  accessToken: string
+  refreshToken: string
+  expiresIn: number
+  student: StudentSummary
+}
+
+export interface MyAssignmentSummary {
+  id: number
+  worksheetTitle: string
+  problemCount: number
+  assignedAt: string
+  gradedAt: string | null
+  correctCount: number | null
+}
+
+export interface MyProblemView {
+  id: number
+  unit: string
+  difficulty: Difficulty
+  content: string
+  myAnswer: string | null
+  correct: boolean | null
+}
+
+export interface MyAssignmentDetail {
+  id: number
+  worksheetTitle: string
+  assignedAt: string
+  gradedAt: string | null
+  problems: MyProblemView[]
 }

@@ -12,4 +12,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     Optional<Student> findByIdAndTeacherId(Long id, Long teacherId);
 
     List<Student> findAllByTeacherIdAndIdIn(Long teacherId, List<Long> ids);
+
+    Optional<Student> findByUsername(String username);
+
+    boolean existsByUsername(String username);
 }

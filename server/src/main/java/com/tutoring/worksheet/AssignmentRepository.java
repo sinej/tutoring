@@ -11,6 +11,10 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
     List<Assignment> findAllByWorksheetId(Long worksheetId);
 
+    List<Assignment> findAllByStudentIdOrderByAssignedAtDesc(Long studentId);
+
+    Optional<Assignment> findByIdAndStudentId(Long id, Long studentId);
+
     @Query("""
             select a from Assignment a
             where a.worksheetId in (select w.id from Worksheet w where w.teacherId = :teacherId)
