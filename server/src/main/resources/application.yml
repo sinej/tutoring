@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/tutoring
+    username: tutoring
+    password: tutoring
+  jpa:
+    hibernate:
+      # 스키마는 Flyway가 관리한다. JPA는 엔티티-스키마 일치 검증만 수행.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: debug
