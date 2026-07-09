@@ -73,6 +73,12 @@ export default function WorksheetDetailPage() {
           >
             학생에게 출제
           </button>
+          <Link
+            to={`/worksheets/${worksheet.id}/print`}
+            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            인쇄 / PDF
+          </Link>
           <button
             onClick={handleRemove}
             className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-500 hover:bg-red-50"
@@ -90,7 +96,13 @@ export default function WorksheetDetailPage() {
           </div>
         ) : (
           <div className="mt-3 flex flex-wrap gap-2">
-            {worksheetAssignments.map(({ assignment, student }) => (
+            {worksheetAssignments.map(({ assignment, student }) => {
+              const correctCount = assignment.results
+                ? Object.values(assignment.results).filter(
+                    (r) => r === 'correct',
+                  ).length
+                : 0
+              return (
               <div
                 key={assignment.id}
                 className="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pr-2 pl-3 text-sm"
@@ -108,6 +120,21 @@ export default function WorksheetDetailPage() {
                 ) : (
                   <span className="text-gray-400">삭제된 학생</span>
                 )}
+                {assignment.gradedAt ? (
+                  <Link
+                    to={`/assignments/${assignment.id}/grade`}
+                    className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 hover:bg-green-100"
+                  >
+                    {correctCount}/{worksheet.problemIds.length}
+                  </Link>
+                ) : (
+                  <Link
+                    to={`/assignments/${assignment.id}/grade`}
+                    className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 hover:bg-amber-100"
+                  >
+                    채점하기
+                  </Link>
+                )}
                 <button
                   onClick={() => {
                     if (window.confirm('이 학생의 출제를 취소할까요?')) {
@@ -119,7 +146,8 @@ export default function WorksheetDetailPage() {
                   ×
                 </button>
               </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </section>

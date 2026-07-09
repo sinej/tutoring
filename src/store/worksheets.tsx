@@ -6,7 +6,12 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { Assignment, Worksheet, WorksheetInput } from '@/types'
+import type {
+  Assignment,
+  ProblemResult,
+  Worksheet,
+  WorksheetInput,
+} from '@/types'
 
 // students/problems 스토어와 같은 패턴: 백엔드 도입 전까지 localStorage 사용.
 const WORKSHEETS_KEY = 'tutoring.worksheets'
@@ -28,6 +33,10 @@ interface WorksheetsContextValue {
   removeWorksheet: (id: string) => void
   assignWorksheet: (worksheetId: string, studentIds: string[]) => void
   unassign: (assignmentId: string) => void
+  gradeAssignment: (
+    assignmentId: string,
+    results: Record<string, ProblemResult>,
+  ) => void
 }
 
 const WorksheetsContext = createContext<WorksheetsContextValue | null>(null)
@@ -90,6 +99,19 @@ export function WorksheetsProvider({ children }: { children: ReactNode }) {
     setAssignments((prev) => prev.filter((a) => a.id !== assignmentId))
   }, [])
 
+  const gradeAssignment = useCallback(
+    (assignmentId: string, results: Record<string, ProblemResult>) => {
+      setAssignments((prev) =>
+        prev.map((a) =>
+          a.id === assignmentId
+            ? { ...a, results, gradedAt: new Date().toISOString() }
+            : a,
+        ),
+      )
+    },
+    [],
+  )
+
   return (
     <WorksheetsContext.Provider
       value={{
@@ -99,6 +121,7 @@ export function WorksheetsProvider({ children }: { children: ReactNode }) {
         removeWorksheet,
         assignWorksheet,
         unassign,
+        gradeAssignment,
       }}
     >
       {children}

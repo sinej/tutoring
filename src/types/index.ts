@@ -43,10 +43,14 @@ export interface Worksheet {
 
 export type WorksheetInput = Omit<Worksheet, 'id' | 'createdAt'>
 
+export type ProblemResult = 'correct' | 'wrong'
+
 // 학습지를 학생에게 출제한 기록. 채점 결과가 이 단위에 붙는다.
 export interface Assignment {
   id: string
   worksheetId: string
   studentId: string
   assignedAt: string
+  gradedAt?: string
+  results?: Record<string, ProblemResult> // problemId -> 정오답
 }

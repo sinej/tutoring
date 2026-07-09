@@ -10,6 +10,8 @@ import ProblemBankPage from '@/pages/ProblemBankPage'
 import WorksheetsPage from '@/pages/WorksheetsPage'
 import WorksheetCreatePage from '@/pages/WorksheetCreatePage'
 import WorksheetDetailPage from '@/pages/WorksheetDetailPage'
+import WorksheetPrintPage from '@/pages/WorksheetPrintPage'
+import GradeAssignmentPage from '@/pages/GradeAssignmentPage'
 
 export default function App() {
   return (
@@ -29,7 +31,16 @@ export default function App() {
                   path="worksheets/:id"
                   element={<WorksheetDetailPage />}
                 />
+                <Route
+                  path="assignments/:id/grade"
+                  element={<GradeAssignmentPage />}
+                />
               </Route>
+              {/* 인쇄 뷰는 사이드바 레이아웃 밖에서 렌더링 */}
+              <Route
+                path="worksheets/:id/print"
+                element={<WorksheetPrintPage />}
+              />
             </Routes>
           </WorksheetsProvider>
         </ProblemsProvider>
