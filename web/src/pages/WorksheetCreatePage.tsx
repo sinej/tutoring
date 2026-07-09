@@ -20,7 +20,8 @@ export default function WorksheetCreatePage() {
   const [difficultyFilter, setDifficultyFilter] = useState<Difficulty | '전체'>(
     '전체',
   )
-  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [creating, setCreating] = useState(false)
 
   const filtered = useMemo(
     () =>
@@ -33,7 +34,7 @@ export default function WorksheetCreatePage() {
     [problems, gradeFilter, difficultyFilter],
   )
 
-  function toggle(id: string) {
+  function toggle(id: number) {
     setSelected((prev) => {
       const next = new Set(prev)
       if (next.has(id)) {
@@ -45,16 +46,21 @@ export default function WorksheetCreatePage() {
     })
   }
 
-  function handleCreate() {
-    if (!title.trim() || selected.size === 0) return
-    const worksheet = addWorksheet({
-      title: title.trim(),
-      problemIds: problems.filter((p) => selected.has(p.id)).map((p) => p.id),
-    })
-    navigate(`/worksheets/${worksheet.id}`)
+  async function handleCreate() {
+    if (!title.trim() || selected.size === 0 || creating) return
+    setCreating(true)
+    try {
+      const worksheet = await addWorksheet({
+        title: title.trim(),
+        problemIds: problems.filter((p) => selected.has(p.id)).map((p) => p.id),
+      })
+      navigate(`/worksheets/${worksheet.id}`)
+    } finally {
+      setCreating(false)
+    }
   }
 
-  const canCreate = title.trim().length > 0 && selected.size > 0
+  const canCreate = title.trim().length > 0 && selected.size > 0 && !creating
 
   return (
     <div>

@@ -14,7 +14,7 @@ export default function WorksheetDetailPage() {
   const { students } = useStudents()
   const [assignOpen, setAssignOpen] = useState(false)
 
-  const worksheet = worksheets.find((w) => w.id === id)
+  const worksheet = worksheets.find((w) => w.id === Number(id))
 
   if (!worksheet) {
     return (
@@ -97,11 +97,9 @@ export default function WorksheetDetailPage() {
         ) : (
           <div className="mt-3 flex flex-wrap gap-2">
             {worksheetAssignments.map(({ assignment, student }) => {
-              const correctCount = assignment.results
-                ? Object.values(assignment.results).filter(
-                    (r) => r === 'correct',
-                  ).length
-                : 0
+              const correctCount = Object.values(assignment.results).filter(
+                Boolean,
+              ).length
               return (
               <div
                 key={assignment.id}

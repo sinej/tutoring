@@ -9,7 +9,7 @@ export default function WorksheetPrintPage() {
   const { problems } = useProblems()
   const [showAnswers, setShowAnswers] = useState(false)
 
-  const worksheet = worksheets.find((w) => w.id === id)
+  const worksheet = worksheets.find((w) => w.id === Number(id))
 
   if (!worksheet) {
     return (

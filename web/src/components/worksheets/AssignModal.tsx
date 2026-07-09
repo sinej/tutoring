@@ -12,7 +12,7 @@ interface Props {
 export default function AssignModal({ open, worksheet, onClose }: Props) {
   const { students } = useStudents()
   const { assignments, assignWorksheet } = useWorksheets()
-  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [selected, setSelected] = useState<Set<number>>(new Set())
 
   const alreadyAssigned = new Set(
     assignments
@@ -26,7 +26,7 @@ export default function AssignModal({ open, worksheet, onClose }: Props) {
 
   if (!open) return null
 
-  function toggle(id: string) {
+  function toggle(id: number) {
     setSelected((prev) => {
       const next = new Set(prev)
       if (next.has(id)) {

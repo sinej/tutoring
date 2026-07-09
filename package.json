@@ -1,0 +1,12 @@
+{
+  "name": "tutoring",
+  "private": true,
+  "workspaces": [
+    "web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build"
+  }
+}

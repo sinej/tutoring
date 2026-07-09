@@ -6,7 +6,7 @@ export default function WorksheetsPage() {
   const { worksheets, assignments, removeWorksheet } = useWorksheets()
   const navigate = useNavigate()
 
-  function assignedCount(worksheetId: string) {
+  function assignedCount(worksheetId: number) {
     return assignments.filter((a) => a.worksheetId === worksheetId).length
   }
 

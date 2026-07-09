@@ -20,11 +20,11 @@ export default function DashboardPage() {
     { label: '채점 대기', value: ungraded.length, to: null },
   ]
 
-  function studentName(studentId: string) {
+  function studentName(studentId: number) {
     return students.find((s) => s.id === studentId)?.name ?? '삭제된 학생'
   }
 
-  function worksheetOf(worksheetId: string) {
+  function worksheetOf(worksheetId: number) {
     return worksheets.find((w) => w.id === worksheetId)
   }
 
@@ -100,10 +100,7 @@ export default function DashboardPage() {
               {graded.slice(0, 5).map((a) => {
                 const worksheet = worksheetOf(a.worksheetId)
                 const total = worksheet?.problemIds.length ?? 0
-                const correct = a.results
-                  ? Object.values(a.results).filter((r) => r === 'correct')
-                      .length
-                  : 0
+                const correct = Object.values(a.results).filter(Boolean).length
                 const rate = total > 0 ? Math.round((correct / total) * 100) : 0
                 return (
                   <Link

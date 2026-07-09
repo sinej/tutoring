@@ -4,7 +4,6 @@ import DifficultyBadge from '@/components/problems/DifficultyBadge'
 import { useProblems } from '@/store/problems'
 import { useStudents } from '@/store/students'
 import { useWorksheets } from '@/store/worksheets'
-import type { ProblemResult } from '@/types'
 
 export default function GradeAssignmentPage() {
   const { id } = useParams<{ id: string }>()
@@ -13,10 +12,17 @@ export default function GradeAssignmentPage() {
   const { students } = useStudents()
   const { problems } = useProblems()
 
-  const assignment = assignments.find((a) => a.id === id)
-  const [results, setResults] = useState<Record<string, ProblemResult>>(
-    () => assignment?.results ?? {},
-  )
+  const assignment = assignments.find((a) => a.id === Number(id))
+  // problemId -> 정답 여부 (서버 응답 형식과 동일)
+  const [results, setResults] = useState<Record<string, boolean>>({})
+  const [initialized, setInitialized] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  // 목록이 비동기로 로드되므로, 기존 채점 결과는 데이터 도착 후 1회만 폼에 반영
+  if (assignment && !initialized) {
+    setResults(assignment.results)
+    setInitialized(true)
+  }
 
   if (!assignment) {
     return (
@@ -39,20 +45,28 @@ export default function GradeAssignmentPage() {
     .map((pid) => problems.find((p) => p.id === pid))
     .filter((p) => p !== undefined)
 
-  const markedCount = worksheetProblems.filter((p) => results[p.id]).length
-  const correctCount = worksheetProblems.filter(
-    (p) => results[p.id] === 'correct',
+  const markedCount = worksheetProblems.filter(
+    (p) => results[p.id] !== undefined,
   ).length
-  const allMarked = markedCount === worksheetProblems.length
+  const correctCount = worksheetProblems.filter(
+    (p) => results[p.id] === true,
+  ).length
+  const allMarked =
+    worksheetProblems.length > 0 && markedCount === worksheetProblems.length
 
-  function mark(problemId: string, result: ProblemResult) {
-    setResults((prev) => ({ ...prev, [problemId]: result }))
+  function mark(problemId: number, correct: boolean) {
+    setResults((prev) => ({ ...prev, [problemId]: correct }))
   }
 
-  function handleSave() {
-    if (!allMarked) return
-    gradeAssignment(assignment!.id, results)
-    navigate(-1)
+  async function handleSave() {
+    if (!allMarked || saving) return
+    setSaving(true)
+    try {
+      await gradeAssignment(assignment!.id, results)
+      navigate(-1)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -93,7 +107,7 @@ export default function GradeAssignmentPage() {
           </span>
           <button
             onClick={handleSave}
-            disabled={!allMarked}
+            disabled={!allMarked || saving}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300"
           >
             채점 저장
@@ -126,9 +140,9 @@ export default function GradeAssignmentPage() {
               </div>
               <div className="flex shrink-0 gap-2">
                 <button
-                  onClick={() => mark(p.id, 'correct')}
+                  onClick={() => mark(p.id, true)}
                   className={`h-10 w-10 rounded-full border text-lg font-bold transition-colors ${
-                    result === 'correct'
+                    result === true
                       ? 'border-green-500 bg-green-500 text-white'
                       : 'border-gray-300 text-gray-400 hover:border-green-400 hover:text-green-500'
                   }`}
@@ -137,9 +151,9 @@ export default function GradeAssignmentPage() {
                   O
                 </button>
                 <button
-                  onClick={() => mark(p.id, 'wrong')}
+                  onClick={() => mark(p.id, false)}
                   className={`h-10 w-10 rounded-full border text-lg font-bold transition-colors ${
-                    result === 'wrong'
+                    result === false
                       ? 'border-red-500 bg-red-500 text-white'
                       : 'border-gray-300 text-gray-400 hover:border-red-400 hover:text-red-500'
                   }`}

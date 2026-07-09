@@ -14,10 +14,11 @@ export default function StudentDetailPage() {
   const { problems } = useProblems()
   const [modalOpen, setModalOpen] = useState(false)
 
-  const student = students.find((s) => s.id === id)
+  const studentId = Number(id)
+  const student = students.find((s) => s.id === studentId)
 
   const assignedWorksheets = assignments
-    .filter((a) => a.studentId === id)
+    .filter((a) => a.studentId === studentId)
     .map((a) => ({
       assignment: a,
       worksheet: worksheets.find((w) => w.id === a.worksheetId),
@@ -28,13 +29,12 @@ export default function StudentDetailPage() {
   const unitStats = (() => {
     const map = new Map<string, { correct: number; total: number }>()
     for (const { assignment } of assignedWorksheets) {
-      if (!assignment.results) continue
-      for (const [pid, result] of Object.entries(assignment.results)) {
-        const problem = problems.find((p) => p.id === pid)
+      for (const [pid, correct] of Object.entries(assignment.results)) {
+        const problem = problems.find((p) => p.id === Number(pid))
         if (!problem) continue
         const stat = map.get(problem.unit) ?? { correct: 0, total: 0 }
         stat.total += 1
-        if (result === 'correct') stat.correct += 1
+        if (correct) stat.correct += 1
         map.set(problem.unit, stat)
       }
     }
@@ -145,11 +145,9 @@ export default function StudentDetailPage() {
           ) : (
             <div className="mt-4 flex flex-col gap-2">
               {assignedWorksheets.map(({ assignment, worksheet }) => {
-                const correctCount = assignment.results
-                  ? Object.values(assignment.results).filter(
-                      (r) => r === 'correct',
-                    ).length
-                  : 0
+                const correctCount = Object.values(
+                  assignment.results,
+                ).filter(Boolean).length
                 return (
                   <div
                     key={assignment.id}

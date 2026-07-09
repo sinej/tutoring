@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '@/store/auth'
 
 const navItems = [
   { to: '/', label: '대시보드', end: true },
@@ -8,9 +9,11 @@ const navItems = [
 ]
 
 export default function AppLayout() {
+  const { teacher, logout } = useAuth()
+
   return (
     <div className="flex min-h-screen">
-      <aside className="w-56 shrink-0 border-r border-gray-200 bg-white">
+      <aside className="flex w-56 shrink-0 flex-col border-r border-gray-200 bg-white">
         <div className="px-5 py-6">
           <h1 className="text-xl font-bold text-indigo-600">Tutoring</h1>
         </div>
@@ -32,6 +35,16 @@ export default function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="mt-auto border-t border-gray-100 px-5 py-4">
+          <p className="text-sm font-medium">{teacher?.name} 선생님</p>
+          <p className="truncate text-xs text-gray-400">{teacher?.email}</p>
+          <button
+            onClick={logout}
+            className="mt-2 text-xs text-gray-400 hover:text-gray-600"
+          >
+            로그아웃
+          </button>
+        </div>
       </aside>
       <main className="flex-1 p-8">
         <Outlet />
